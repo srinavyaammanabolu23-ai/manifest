@@ -99,11 +99,12 @@ function editorChoices(name,p,btn){
  if(name==='text'){
  const current=()=>getSelected()?.type==='text'?getSelected():null;let face=current()?.font||'Lora',italic=!!current()?.italic;
  const field=el('textarea');field.value=current()?.text||'';field.placeholder='Write a goal or affirmation';field.setAttribute('aria-label','Your text');
- const apply=()=>{if(!field.value.trim())return toast('Enter some text first.');if(current())mutate(()=>{let e=current();e.text=field.value;if(e.exact)fontSize(e,e.size*unitPx())});else{const requestedSize=+size.value||54*unitPx();addText(field.value);Object.assign(getSelected(),{font:face,italic});fontSize(getSelected(),requestedSize);draw();saveSoon();switchPanel('text')}};
+ const apply=()=>{if(!field.value.trim())return toast('Enter some text first.');if(current())mutate(()=>{let e=current();e.text=field.value;if(e.exact)fontSize(e,e.size*unitPx())});else{const requestedSize=(+size.value||24)*pixelsPerPoint();addText(field.value);Object.assign(getSelected(),{font:face,italic});fontSize(getSelected(),requestedSize);draw();saveSoon();switchPanel('text')}};
  btn(current()?'Apply text':'Add text',apply);if(current()){btn('Toggle paper backing',()=>mutate(()=>{const e=current();if(e)e.paper=e.paper?null:'#fff6dd'}));}
  if(current())btn('New text layer',()=>{selected=null;draw();switchPanel('text')});
  const toggle=btn('Italic',()=>{italic=!italic;toggle.classList.toggle('chosen',italic);field.style.fontStyle=italic?'italic':'normal';if(current())mutate(()=>current().italic=italic)});toggle.style.fontStyle='italic';toggle.classList.toggle('chosen',italic);
- let size=el('input',null,el('label','Font size (px)'));size.type='number';size.id='fontNumber';size.min=1;size.max=20000;size.value=Math.round((current()?.size||54)*unitPx());size.onchange=()=>{if(current())mutate(()=>fontSize(current(),+size.value||current().size*unitPx()))};size.onkeydown=ev=>{if(ev.key==='Enter')size.blur()};
+ const group=el('div','Font size (pt)');group.className='ptControl';
+ const size=pointControl(group,'fontNumber',current()?textPoints(current()):24);
  field.style.fontFamily=face;field.style.fontStyle=italic?'italic':'normal';
  for(const f of faces){let b=btn(f,()=>{face=f;field.style.fontFamily=f;p.querySelectorAll('.face').forEach(v=>v.classList.toggle('chosen',v===b));if(current())mutate(()=>{let e=current();e.font=f;if(e.exact)fontSize(e,e.size*unitPx())});document.fonts.load('30px "'+f+'"').then(()=>board&&draw())});b.className='face'+(f===face?' chosen':'');b.style.fontFamily=f}
  }else if(name==='quotes'){

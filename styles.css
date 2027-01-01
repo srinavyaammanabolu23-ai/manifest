@@ -151,3 +151,9 @@ dialog{max-height:90dvh;overscroll-behavior:contain}
  .editing .workspace{padding:3px;gap:2px}
 }
 @media(max-width:900px){.canvasfoot span:last-child{display:none}}
+.ptControl{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.ptControl select{background:#f5edf9;color:#56376f;border:1px solid #ddd0eb;border-radius:8px;min-height:35px;padding:5px;font:inherit}
+.panel .ptControl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin:9px 0 0;font-size:14px}
+.panel .ptControl input[type=number]{grid-column:1}
+.panel .ptControl select{padding:7px 3px}
+@media(max-width:650px),(max-height:610px){.selection .ptControl{order:-2}.ptControl select{min-height:38px}}

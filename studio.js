@@ -5,14 +5,52 @@ function constrain(e){
 }
 function syncNumbers(){
  const e=getSelected();if(!e)return;
- for(const k of ['x','y','w','h','angle','size']){
+ for(const k of ['x','y','w','h','angle']){
  const input=$('num'+k);if(!input||document.activeElement===input)continue;
  input.value=Math.round((e[k]||0)*(k==='angle'?1:unitPx()))}
  $('lock').checked=!e.free;
- $('numsize').parentElement.hidden=e.type!=='text';
+ $('fontTray').hidden=e.type!=='text';
  $('adjust').hidden=e.type!=='photo';
- if($('fontNumber')&&document.activeElement!==$('fontNumber')&&e.type==='text')$('fontNumber').value=Math.round(e.size*unitPx());
+ if(e.type==='text')for(const id of ['numsize','fontNumber'])$(id)?.showPoints(textPoints(e));
 }
+// Print presets are 300 pixels per inch. Screen canvases use CSS points.
+function pixelsPerPoint(){
+ const paper=['A3','A4','A5'].some(name=>{
+  const [w,h]=dimensions[name];
+  return (board.w===w&&board.h===h)||(board.w===h&&board.h===w)
+ });
+ return (paper?300:96)/72
+}
+function textPoints(e){return Math.max(1,Math.round(e.size*unitPx()/pixelsPerPoint()*100)/100)}
+function pointControl(box,id,initial){
+ const input=document.createElement('input'),menu=document.createElement('select');
+ input.type='number';input.min=1;input.max=4800;input.step='any';input.id=id;input.inputMode='decimal';
+ input.setAttribute('aria-label',id==='numsize'?'Toolbar font size in points':'Font size in points');
+ menu.setAttribute('aria-label',id==='numsize'?'Toolbar font presets':'Font size presets');
+ menu.add(new Option('Sizes',''));
+ for(const n of [8,9,10,11,12,14,16,18,20,22,24,26,28,32,36,40,48,54,60,72,80,96,120,144,180,216,288])menu.add(new Option(n+' pt',n));
+ box.append(input,menu);
+ let last=initial,editing=null;
+ input.showPoints=n=>{
+  last=n;
+  if(document.activeElement!==input)input.value=n;
+  menu.value=String(n);if(menu.selectedIndex<0)menu.value=''
+ };
+ input.showPoints(initial);
+ function apply(n){
+  if(!Number.isFinite(n)||n<1||n>4800)return;
+  input.showPoints(n);
+  const e=getSelected();if(e?.type!=='text')return;
+  if(editing!==e){history();editing=e}
+  fontSize(e,n*pixelsPerPoint());draw();saveSoon()
+ }
+ menu.onchange=()=>{if(menu.value){input.value=menu.value;apply(+menu.value)}editing=null};
+ input.oninput=()=>apply(input.valueAsNumber);
+ input.onblur=()=>{editing=null;input.value=last};
+ input.onkeydown=ev=>{if(ev.key==='Enter')input.blur()};
+ return input
+}
+pointControl($('fontTray'),'numsize',24);
 function fontSize(e,px){
  e.size=limit(px,1,20000)/unitPx();e.exact=true;
  const ctx=boardCanvas.getContext('2d');
@@ -22,11 +60,11 @@ function fontSize(e,px){
  let count=0;for(const line of lines){let cur='';for(const word of line.split(' ')){let t=cur?cur+' '+word:word;if(cur&&ctx.measureText(t).width>e.w*.94){count++;cur=word}else cur=t}count++}
  e.h=Math.max(e.h,count*e.size*1.2);constrain(e)
 }
-for(const key of ['x','y','w','h','angle','size']){
+for(const key of ['x','y','w','h','angle']){
  const input=$('num'+key);
  input.onchange=()=>{let e=getSelected();if(!e)return;
  if(input.value!=='')mutate(()=>{let v=input.valueAsNumber;if(!Number.isFinite(v))return;if(key==='angle')e.angle=limit(v,-180,180);
- else if(key==='size')fontSize(e,v);
+
  else if(key==='w'||key==='h'){
  const other=key==='w'?'h':'w',value=limit(v,1,30000)/unitPx(),ratio=value/e[key];
  if(!e.free){e[other]*=ratio;if(e.size)e.size*=ratio;if(e.frame)e.frame*=ratio}e[key]=value
